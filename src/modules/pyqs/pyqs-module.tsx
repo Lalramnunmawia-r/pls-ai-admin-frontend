@@ -52,7 +52,7 @@ export function PyqsModule() {
       </Card>
 
       {classId ? (
-        <ClassPyqs key={classId} classId={classId} />
+        <ClassPyqs key={classId} classId={classId} subjects={classes.find((c) => c.id === classId)?.subjects ?? []} />
       ) : (
         <EmptyState icon={<FileQuestion size={22} />} title="Pick a class" message="Choose a board and class to manage its PYQ booklets." />
       )}
