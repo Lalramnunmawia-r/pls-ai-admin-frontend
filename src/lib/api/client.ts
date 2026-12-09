@@ -414,7 +414,7 @@ export const appApi = {
     body.append("subject_id", input.subjectId);
     body.append("calendar_year", String(input.calendarYear));
     body.append("title", input.title);
-    return withAuthFormData<unknown>("/admin/exam-prep-papers/upload", body);
+    return withAuthFormData<unknown>("/exam-prep-papers/upload", body);
   },
   uploadResourceFile: async (input: {
     file: File;
