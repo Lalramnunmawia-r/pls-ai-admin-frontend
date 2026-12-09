@@ -41,3 +41,7 @@ Local backend setup (microservice side): it needs `AI_ADMIN_JWT_SECRET`, `AI_ADM
 **UI kit.** Shared primitives are in `src/components/ui/` (`Button`, `Card`, `SelectField`/`FileField` in `form.tsx`, `Notice`/`EmptyState`/`PageHeader`/`SkeletonList` in `layout.tsx`, toast/confirm via `useFeedback()`). Tailwind colours are semantic design tokens in `tailwind.config.ts` (`canvas`, `surface`, `ink`, `ink-muted`, `accent`, `success`/`warning`/`danger`/`info` with `-soft` variants, `rounded-card`/`rounded-control`). They are ported from the main LushAIEdu web app — use the tokens, not raw hex or default Tailwind palette colours. Imports use the `@/*` → `src/*` alias.
 
 **Plugin contract.** `src/lib/plugin/contract.ts` (`AiAdminPluginConfig`: `title`, `defaultRoute`, `enableModules`) lets a host project embed or link this app; see `docs/plugin-integration.md`. Its module and route names still use the pre-merge set (library/resources/questions/reports).
+
+## Progress log
+
+Progress across all three PLS apps (`pls-ai-microservice`, `pls-ai-admin-frontend`, `pls-ai-student-frontend`) is logged in one place: [`pls-ai-microservice/docs/progress/`](https://github.com/LushAI-Tech/pls-ai-microservice/tree/main/docs/progress), locally `../pls-ai-microservice/docs/progress/`. After each piece of work in this repo, add a dated file there (copy its `_TEMPLATE.md`) and a line in its `README.md` index.

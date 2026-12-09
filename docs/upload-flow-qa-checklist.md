@@ -41,6 +41,10 @@ Negative checks:
 - [ ] Select chapter (or chapter+section), enter title, pick label, choose file.
 - [ ] Submit and verify success banner.
 - [ ] Verify resource row appears and status is visible.
+- [ ] Every label (notes, reference, practice, question_bank, solution) ends as **AI-ready**; hovering the chip shows the indexed chunk count.
+- [ ] A scanned (image-only) PDF ends as **AI-ready** too (vision OCR on the worker).
+- [ ] A file with no readable text (e.g. `.ppt` on a worker without LibreOffice) ends as **Not AI-searchable**, with the reason under the title and a Retry button.
+- [ ] A **Failed** row shows the backend reason under the title, and Retry re-queues it.
 
 ### YouTube upload
 - [ ] Select chapter/section context.
@@ -56,6 +60,17 @@ Negative checks:
 - [ ] No chapter and no section selected -> validation error.
 - [ ] Invalid URL format -> validation error.
 - [ ] Backend validation errors display meaningful `detail`.
+
+## PYQ booklets (PYQs page)
+
+- [ ] Choose board and class. The board list has no "LMS Certification Programs".
+- [ ] Type **Question booklet**: upload the class booklet and verify it splits into one chip per subject.
+- [ ] Type **Solutions booklet**: upload the matching solutions booklet (same subject headings). It shows a **Solutions** badge and "used by the AI tutor only".
+- [ ] Question chips for subjects with indexed solutions show a green check; others say "no solutions uploaded yet" on hover.
+- [ ] In the student app, the subject's PYQ list shows only the question booklet, never the solutions.
+- [ ] Ask the tutor about a question without attempting it: it gives a hint or first step, not the full solution.
+- [ ] Ask again, or share an attempt: it gives or checks the full solution, consistent with the official one.
+- [ ] Deleting the solutions booklet removes the check marks; the tutor falls back to the paper and textbook.
 
 ## Global error/status behavior
 
