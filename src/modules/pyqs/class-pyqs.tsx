@@ -28,7 +28,7 @@ function bookletNote(row: PyqBooklet): string {
     return bookletKind(row) === "solutions" ? `${found} · used by the AI tutor only` : found;
   }
   if (row.status === "failed") return row.error_message ? `Failed: ${row.error_message}` : "Processing failed — retry, or upload as PDF";
-  if (canRetry(row)) return "Waiting for a worker — is Celery running? Press Retry once it is.";
+  if (canRetry(row)) return "Waiting for the worker — processing starts automatically when it is running.";
   return "Splitting by subject and indexing for the AI tutor…";
 }
 

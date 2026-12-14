@@ -182,12 +182,20 @@ export async function withAuthFormData<T>(
 
 export const authApi = {
   async login(email: string, password: string) {
-    const response = await request("/ai-admin/auth/login", {
-      method: "POST",
-      body: JSON.stringify({ email, password })
-    });
+    let response: Response;
+    try {
+      response = await request("/ai-admin/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ email, password })
+      });
+    } catch {
+      throw new Error(`Can't reach the AI service at ${apiBaseUrl}. Is it running?`);
+    }
+    if (response.status === 401) {
+      throw new Error("Invalid email or password.");
+    }
     if (!response.ok) {
-      throw new Error("Invalid credentials");
+      throw new Error(`Sign-in failed: ${await parseApiError(response)} (HTTP ${response.status}).`);
     }
     return (await readJson(response)) as Envelope<{
       accessToken: string;
