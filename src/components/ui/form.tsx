@@ -137,6 +137,43 @@ export function FileField({
   );
 }
 
+/** Like FileField, but the picker allows selecting several files at once. */
+export function MultiFileField({
+  label,
+  hint,
+  accept,
+  inputKey,
+  files,
+  onFiles
+}: {
+  label: string;
+  hint?: string;
+  accept?: string;
+  inputKey?: number;
+  files: File[];
+  onFiles: (files: File[]) => void;
+}) {
+  const id = useId();
+  const summary = files.length === 0 ? "No files selected" : files.length === 1 ? files[0].name : `${files.length} files selected`;
+  return (
+    <FieldShell label={label} hint={hint} htmlFor={id}>
+      <div className={`${inputClass} relative flex items-center gap-2`} title={files.map((f) => f.name).join("\n")}>
+        <span className="shrink-0 rounded-md bg-surface-muted px-2 py-1 text-xs font-semibold text-ink">Choose files</span>
+        <span className={`truncate text-sm ${files.length ? "text-ink" : "text-ink-subtle"}`}>{summary}</span>
+        <input
+          key={inputKey}
+          id={id}
+          type="file"
+          multiple
+          accept={accept}
+          onChange={(e) => onFiles(Array.from(e.target.files ?? []))}
+          className="absolute inset-0 cursor-pointer opacity-0"
+        />
+      </div>
+    </FieldShell>
+  );
+}
+
 /** One-line "type a name and press Enter" form used for quick adds in the tree and lists. */
 export function InlineAdd({
   placeholder,

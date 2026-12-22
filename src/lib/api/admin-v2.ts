@@ -1,4 +1,7 @@
 import { withAuth, withAuthFormData } from "./client";
+import type { QuestionCreateInput } from "../question-form";
+
+export type { QuestionCreateInput };
 
 // ── Types (mirror app/schemas/admin_v2.py in pls-ai-microservice) ──
 
@@ -85,6 +88,8 @@ export type Resource = {
   label: string;
   status: string;
   pinecone_vectors: number;
+  /** Failure reason, or "Not AI-searchable: …" on a completed row whose text couldn't be indexed. */
+  error_message?: string | null;
   file_url: string | null;
   /** PDF rendition students read in the browser (converted copy for Word/PowerPoint). */
   view_pdf_url?: string | null;
@@ -109,11 +114,18 @@ export type PyqPart = {
   view_pdf_url: string | null;
 };
 
+/** Question booklets are what students read; solution booklets are for the AI tutor only. */
+export type PyqKind = "questions" | "solutions";
+
 /** A class-level PYQ booklet; the worker splits it into per-subject parts. */
 export type PyqBooklet = {
   id: string;
   grade_id: string | null;
   title: string;
+  /** Missing on older API responses — treat as "questions". */
+  kind?: PyqKind;
+  /** Set when the admin chose the subject at upload. */
+  subject_name?: string | null;
   resource_type: string;
   status: string;
   pinecone_vectors: number;
@@ -137,6 +149,11 @@ export type QuizQuestion = {
   source: string;
   pool_group: number;
   marks: number;
+  /** Exam year, set on previous-year questions. */
+  year_tag?: string | null;
+  concept_tag?: string | null;
+  /** Diagram shown with the question (public URL), if one was attached. */
+  image_url?: string | null;
   is_active: boolean;
 };
 
@@ -247,6 +264,13 @@ export const contentApi = {
   subtopicContent: (id: string) =>
     withAuth<{ subtopic: V2Subtopic; content_blocks: V2ContentBlock[] }>(`${v2}/subtopics/${id}/content`),
   subtopicQuestions: (id: string) => withAuth<QuizQuestion[]>(`${v2}/subtopics/${id}/questions`),
+  /** Admin-written MCQ (optionally with an image), added to the subtopic's practice quiz and active immediately. */
+  createQuestion: (subtopicId: string, input: QuestionCreateInput, image?: File | null) =>
+    withAuthFormData<QuizQuestion>(`${v2}/subtopics/${subtopicId}/questions`, form({ data: JSON.stringify(input), image })),
+  /** Attach or replace the image on any quiz question. */
+  setQuestionImage: (questionId: string, image: File) =>
+    withAuthFormData<QuizQuestion>(`${v2}/questions/${questionId}/image`, form({ image }), { method: "PUT" }),
+  removeQuestionImage: (questionId: string) => withAuth<QuizQuestion>(`${v2}/questions/${questionId}/image`, json("DELETE")),
 
   // Content blocks & quiz questions (legacy endpoints)
   updateBlock: (id: string, input: { title?: string; content_text?: string }) =>
@@ -260,8 +284,27 @@ export const contentApi = {
 
   // PYQ booklets (one per class, split per subject by the worker). Delete / retry reuse the resource endpoints.
   pyqs: (classId: string) => withAuth<PyqBooklet[]>(`/admin/pyqs?grade_id=${classId}`),
-  uploadPyq: (input: { classId: string; title: string; file: File }) =>
-    withAuthFormData<PyqBooklet>("/admin/pyqs", form({ file: input.file, title: input.title, grade_id: input.classId })),
+  /** `subjectId` (a class subject) or `subjectName` (any name) files the whole booklet under that
+   * subject instead of splitting it by subject headings. Omit both to detect headings. */
+  uploadPyq: (input: {
+    classId: string;
+    title: string;
+    file: File;
+    kind: PyqKind;
+    subjectId?: string;
+    subjectName?: string;
+  }) =>
+    withAuthFormData<PyqBooklet>(
+      "/admin/pyqs",
+      form({
+        file: input.file,
+        title: input.title,
+        grade_id: input.classId,
+        kind: input.kind,
+        subject_id: input.subjectId,
+        subject_name: input.subjectName
+      })
+    ),
 
   // Resources
   resources: (chapterId: string, subtopicId?: string) =>

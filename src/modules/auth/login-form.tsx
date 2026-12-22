@@ -36,8 +36,8 @@ export function LoginForm() {
         user: response.data.user
       });
       window.location.href = "/dashboard";
-    } catch {
-      setError("Invalid email or password.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Sign-in failed.");
     }
   };
 

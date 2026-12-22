@@ -48,3 +48,7 @@ Library now uses the taxonomy flow:
   - `POST|PUT|DELETE /api/v1/admin/subtopics/*`
 
 Compatibility note: backend keeps legacy grade/section endpoints active; taxonomy responses expose class/subtopic naming for UI while still mapping to grade/section storage.
+
+## Progress log
+
+Progress across all three PLS apps (`pls-ai-microservice`, `pls-ai-admin-frontend`, `pls-ai-student-frontend`) is logged in one place: [`pls-ai-microservice/docs/progress/`](https://github.com/LushAI-Tech/pls-ai-microservice/tree/main/docs/progress), locally `../pls-ai-microservice/docs/progress/`. After each piece of work in this repo, add a dated file there (copy its `_TEMPLATE.md`) and a line in its `README.md` index.

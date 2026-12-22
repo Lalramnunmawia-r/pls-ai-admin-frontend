@@ -7,11 +7,11 @@ import { contentApi, qk } from "@/lib/api/admin-v2";
 import { SelectField } from "@/components/ui/form";
 import { Card } from "@/components/ui/card";
 import { EmptyState, Notice, PageContainer, PageHeader } from "@/components/ui/layout";
-import { ClassPyqs } from "./class-pyqs";
+import { ClassBoardPapers } from "./class-board-papers";
 
 const NONE = "";
 
-/** Board → Class, then upload/manage that class's PYQ booklets (split per subject automatically). */
+/** Board → Class, then upload/manage that class's question papers, each with its answer paper. */
 export function PyqsModule() {
   const [boardId, setBoardId] = useState(NONE);
   const [classId, setClassId] = useState(NONE);
@@ -26,7 +26,7 @@ export function PyqsModule() {
     <PageContainer>
       <PageHeader
         title="PYQs"
-        subtitle="Upload previous-year question booklets per class. They are split by subject; students read them and ask the AI tutor."
+        subtitle="Upload each past question paper with its answer paper. The AI checks that every answer belongs to its question and publishes the matched questions for students to practise."
       />
 
       <Card padding="p-5" className="mb-5">
@@ -52,9 +52,9 @@ export function PyqsModule() {
       </Card>
 
       {classId ? (
-        <ClassPyqs key={classId} classId={classId} />
+        <ClassBoardPapers key={classId} classId={classId} subjects={classes.find((c) => c.id === classId)?.subjects ?? []} />
       ) : (
-        <EmptyState icon={<FileQuestion size={22} />} title="Pick a class" message="Choose a board and class to manage its PYQ booklets." />
+        <EmptyState icon={<FileQuestion size={22} />} title="Pick a class" message="Choose a board and class to manage its question papers." />
       )}
     </PageContainer>
   );

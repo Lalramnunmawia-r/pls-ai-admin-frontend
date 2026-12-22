@@ -10,8 +10,10 @@ import { FileField, SelectField, TextField } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState, Notice, SkeletonList } from "@/components/ui/layout";
+import { StatusChip } from "@/components/ui/badge";
 import { StatusBadge } from "../../common/status-badge";
 import { isPyq } from "@/lib/pyq";
+import { aiIndexState } from "@/lib/resource-status";
 
 type Kind = "file" | "youtube" | "link";
 
@@ -180,6 +182,7 @@ export function ResourcesTab({ chapterId, subtopicId }: { chapterId: string; sub
         <Card padding="p-0" className="divide-y divide-line overflow-hidden">
           {rows.map((row) => {
             const href = viewUrl(row);
+            const ai = aiIndexState(row);
             return (
               <div key={row.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm transition-colors hover:bg-surface-muted/50">
                 <ResourceIcon type={row.resource_type} />
@@ -189,8 +192,17 @@ export function ResourcesTab({ chapterId, subtopicId }: { chapterId: string; sub
                     {row.label.replace("_", " ")}
                     {!subtopicId && <> · {row.section_id ? subtopicTitle.get(row.section_id) ?? "Subtopic" : "Whole chapter"}</>}
                   </p>
+                  {ai && ai.kind !== "ready" && (
+                    <p className={`mt-0.5 text-xs ${ai.kind === "failed" ? "text-danger" : "text-warning"}`}>{ai.detail}</p>
+                  )}
                 </div>
-                <StatusBadge status={row.status} />
+                {ai ? (
+                  <span title={ai.detail}>
+                    <StatusChip tone={ai.tone}>{ai.label}</StatusChip>
+                  </span>
+                ) : (
+                  <StatusBadge status={row.status} />
+                )}
                 <div className="flex gap-1.5">
                   {href && (
                     <a
@@ -202,7 +214,7 @@ export function ResourcesTab({ chapterId, subtopicId }: { chapterId: string; sub
                       <ExternalLink size={14} /> Open
                     </a>
                   )}
-                  {row.status === "failed" && (
+                  {ai?.retryable && (
                     <Button size="sm" variant="secondary" icon={<RotateCw size={14} />} disabled={retry.isPending} onClick={() => retry.mutate(row.id)}>
                       Retry
                     </Button>
